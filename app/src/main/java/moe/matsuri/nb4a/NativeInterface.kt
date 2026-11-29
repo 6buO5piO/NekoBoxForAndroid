@@ -14,6 +14,7 @@ import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.utils.PackageCache
+import moe.matsuri.nb4a.net.MmsNetworkKeeper
 import libcore.BoxPlatformInterface
 import libcore.Libcore
 import libcore.NB4AInterface
@@ -25,6 +26,10 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
 
     override fun autoDetectInterfaceControl(fd: Int) {
         DataStore.vpnService?.protect(fd)
+    }
+
+    override fun androidNetworkId(name: String): Int {
+        return MmsNetworkKeeper.resolve(name)
     }
 
     override fun openTun(singTunOptionsJson: String, tunPlatformOptionsJson: String): Long {

@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import libcore.Libcore
 import moe.matsuri.nb4a.Protocols
+import moe.matsuri.nb4a.net.MmsNetworkKeeper
 import moe.matsuri.nb4a.utils.Util
 import java.net.UnknownHostException
 
@@ -237,6 +238,7 @@ class BaseService {
             runOnDefaultDispatcher {
                 DefaultNetworkListener.stop(this)
             }
+            MmsNetworkKeeper.stop()
         }
 
         fun stopRunner(restart: Boolean = false, msg: String? = null) {
@@ -281,6 +283,7 @@ class BaseService {
         var upstreamInterfaceName: String?
 
         suspend fun preInit() {
+            MmsNetworkKeeper.start()
             DefaultNetworkListener.start(this) {
                 SagerNet.connectivity.getLinkProperties(it)?.also { link ->
                     SagerNet.underlyingNetwork = it

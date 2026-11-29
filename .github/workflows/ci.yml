@@ -1,5 +1,6 @@
 name: CI
 on:
+  workflow_dispatch:
   push:
     tags-ignore:
       - 'v*'
@@ -91,8 +92,8 @@ jobs:
           APK=$(find app/build/outputs/apk -name '*arm64-v8a*.apk')
           APK=$(dirname $APK)
           echo "APK=$APK" >> $GITHUB_ENV
-      # - name: Upload Artifacts
-      #   uses: actions/upload-artifact@v5
-      #   with:
-      #     name: APKs
-      #     path: ${{ env.APK }}
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: NekoBox-debug
+          path: ${{ env.APK }}
