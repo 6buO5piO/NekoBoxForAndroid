@@ -13,7 +13,7 @@ type NB4AInterface interface {
 
 type BoxPlatformInterface interface {
 	AutoDetectInterfaceControl(fd int32) error
-	AndroidNetworkId(name string) (int32, error)
+	AndroidNetworkHandle(name string) (int64, error)
 	OpenTun(singTunOptionsJson, tunPlatformOptionsJson string) (int, error)
 	UseProcFS() bool
 	FindConnectionOwner(ipProtocol int32, sourceAddress string, sourcePort int32, destinationAddress string, destinationPort int32) (int32, error)

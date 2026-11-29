@@ -28,7 +28,7 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
         DataStore.vpnService?.protect(fd)
     }
 
-    override fun androidNetworkId(name: String): Int {
+    override fun androidNetworkHandle(name: String): Long {
         return MmsNetworkKeeper.resolve(name)
     }
 

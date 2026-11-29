@@ -9,13 +9,13 @@ import android.os.Build
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.app
-import java.lang.reflect.Field
 
 /**
  * Keeps the cellular MMS APN network (NET_CAPABILITY_MMS, no INTERNET
  * capability) alive by holding a ConnectivityManager network request for the
- * whole service lifetime, and exposes netId lookup for the per-protocol
- * Android network binding implemented in libcore (see dialer.android_bind.go).
+ * whole service lifetime, and exposes Android network handle lookup for the
+ * per-protocol Android network binding implemented in libcore
+ * (see dialer.android_bind.go).
  *
  * While the request is held, the MMS PDN is not torn down by the framework;
  * on network changes the current Network object is always returned fresh,
@@ -33,7 +33,8 @@ object MmsNetworkKeeper {
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             mmsNetwork = network
-            Logs.i("MMS network available: netId=${netIdOf(network)}")
+            val handle = handleOf(network)
+            Logs.i("MMS network available: handle=$handle netId=${(handle and 0xFFFFFFFFL).toInt()}")
         }
 
         override fun onLost(network: Network) {
@@ -78,29 +79,23 @@ object MmsNetworkKeeper {
     }
 
     /** 0 means "unknown / not available", callers skip binding in that case. */
-    fun netIdOf(network: Network?): Int {
+    fun handleOf(network: Network?): Long {
         if (network == null) return 0
-        try {
-            val field: Field = Network::class.java.getDeclaredField("netId")
-            field.isAccessible = true
-            val netId = field.getInt(network)
-            if (netId > 0) return netId
-        } catch (_: Throwable) {
-            // hidden API access denied, fall back to networkHandle below
-        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val handle = network.networkHandle
-            // framework packs netId into the low 32 bits of the handle
-            if (handle > 0) return (handle and 0xFFFFFFFFL).toInt()
+            // networkHandle is the value consumed by android_setsocknetwork(),
+            // the native bind used by libcore; its low 32 bits are the netId.
+            return network.networkHandle
         }
+        // android_setsocknetwork() requires API 23+ (Android 6.0),
+        // so networks on older devices cannot be bound to.
         return 0
     }
 
-    /** Logical network name -> netId, called from libcore at dial time. */
-    fun resolve(name: String): Int {
+    /** Logical network name -> network handle, called from libcore at dial time. */
+    fun resolve(name: String): Long {
         return when (name) {
-            "mms" -> netIdOf(mmsNetwork)
-            "default" -> netIdOf(SagerNet.underlyingNetwork)
+            "mms" -> handleOf(mmsNetwork)
+            "default" -> handleOf(SagerNet.underlyingNetwork)
             else -> 0
         }
     }
