@@ -66,6 +66,8 @@ class RouteSettingsActivity(
         DataStore.routeNetwork = network
         DataStore.routeSource = source
         DataStore.routeProtocol = protocol
+        DataStore.routeApnTcp = apnTcp
+        DataStore.routeApnUdp = apnUdp
         DataStore.routeRuleset = ruleset
         DataStore.routeOutboundRule = outbound
         DataStore.routeOutbound = when (outbound) {
@@ -87,6 +89,8 @@ class RouteSettingsActivity(
         network = DataStore.routeNetwork
         source = DataStore.routeSource
         protocol = DataStore.routeProtocol
+        apnTcp = DataStore.routeApnTcp.trim().lowercase()
+        apnUdp = DataStore.routeApnUdp.trim().lowercase()
         ruleset = DataStore.routeRuleset
         outbound = when (DataStore.routeOutbound) {
             0 -> 0L

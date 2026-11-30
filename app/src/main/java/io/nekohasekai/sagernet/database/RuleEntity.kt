@@ -27,6 +27,12 @@ data class RuleEntity(
     var ruleset: String = "",
     var outbound: Long = 0,
     var packages: Set<String> = emptySet(),
+    // nb4a APN split: per-protocol Android network (APN) chosen for the
+    // connections matched by this rule. Empty = inherit outbound setting.
+    @ColumnInfo(defaultValue = "")
+    var apnTcp: String = "",
+    @ColumnInfo(defaultValue = "")
+    var apnUdp: String = "",
 ) : Parcelable {
 
     fun displayName(): String {
@@ -44,6 +50,7 @@ data class RuleEntity(
         if (network.isNotBlank()) summary += "network: $network\n"
         if (protocol.isNotBlank()) summary += "protocol: $protocol\n"
         if (ruleset.isNotBlank()) summary += "$ruleset\n"
+        if (apnTcp.isNotBlank() || apnUdp.isNotBlank()) summary += "apn: tcp=$apnTcp udp=$apnUdp\n"
         if (packages.isNotEmpty()) summary += app.getString(
             R.string.apps_message, packages.size
         ) + "\n"

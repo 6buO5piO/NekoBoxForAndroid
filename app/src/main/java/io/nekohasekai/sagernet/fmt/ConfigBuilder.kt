@@ -727,6 +727,14 @@ fun buildConfig(
                     if (rule.protocol.isNotBlank()) {
                         protocol = rule.protocol.listByLineOrComma()
                     }
+                    // nb4a APN split: per-protocol Android network (APN) chosen
+                    // for the connections matched by this rule
+                    if (rule.apnTcp.isNotBlank()) {
+                        android_network_tcp = rule.apnTcp
+                    }
+                    if (rule.apnUdp.isNotBlank()) {
+                        android_network_udp = rule.apnUdp
+                    }
 
                     fun makeDnsRuleObj(): DNSRule_DefaultOptions {
                         return DNSRule_DefaultOptions().apply {

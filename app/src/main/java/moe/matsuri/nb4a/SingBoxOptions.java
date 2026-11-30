@@ -4533,6 +4533,13 @@ public class SingBoxOptions {
 
         public String outbound;
 
+        // nb4a APN split: per-protocol Android network (APN) override for
+        // connections matched by this rule; resolved at dial time by the
+        // platform interface (ApnNetworkKeeper).
+        public String android_network_tcp;
+
+        public String android_network_udp;
+
     }
 
     public static class DNSRule_DefaultOptions extends DNSRule {
