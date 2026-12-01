@@ -222,11 +222,18 @@ class RouteSettingsActivity(
         return false
     }
 
-    /** Re-bind the APN EditTextPreferences so their summaries reflect new values. */
-    private fun refreshApnSummaries() {
+    /**
+     * Writes [value] into the APN EditTextPreference identified by [key]:
+     * setText persists through the preference's own data store (the same
+     * profileCacheStore that DataStore.routeApnTcp/routeApnUdp read), and
+     * the summary is updated for immediate visual feedback.
+     */
+    private fun setApnPrefValue(key: String, value: String) {
         (supportFragmentManager.findFragmentById(R.id.settings) as? PreferenceFragmentCompat)?.let { fragment ->
-            fragment.findPreference<EditTextPreference>(Key.ROUTE_APN_TCP)?.notifyChanged()
-            fragment.findPreference<EditTextPreference>(Key.ROUTE_APN_UDP)?.notifyChanged()
+            fragment.findPreference<EditTextPreference>(key)?.apply {
+                text = value
+                summary = value
+            }
         }
     }
 
@@ -245,15 +252,13 @@ class RouteSettingsActivity(
                     .setTitle(candidate.name)
                     .setMessage("use this value for which APN field?")
                     .setPositiveButton("TCP") { _, _ ->
-                        DataStore.routeApnTcp = candidate.name
-                        refreshApnSummaries()
+                        setApnPrefValue(Key.ROUTE_APN_TCP, candidate.name)
                         Toast.makeText(
                             this, "TCP APN = ${candidate.name}", Toast.LENGTH_SHORT
                         ).show()
                     }
                     .setNegativeButton("UDP") { _, _ ->
-                        DataStore.routeApnUdp = candidate.name
-                        refreshApnSummaries()
+                        setApnPrefValue(Key.ROUTE_APN_UDP, candidate.name)
                         Toast.makeText(
                             this, "UDP APN = ${candidate.name}", Toast.LENGTH_SHORT
                         ).show()
