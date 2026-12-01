@@ -70,6 +70,14 @@
             app:key="routeApnUdp"
             app:title="UDP APN"
             app:useSimpleSummaryProvider="true" />
+        <Preference
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="routeApnDetectRoot"
+            app:title="root APN list" />
+        <Preference
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="routeApnDetect"
+            app:title="detect APN" />
         <io.nekohasekai.sagernet.widget.OutboundPreference
             app:icon="@drawable/ic_hardware_router"
             app:key="routeOutbound"

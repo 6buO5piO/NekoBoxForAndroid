@@ -75,7 +75,7 @@ object ApnNetworkKeeper {
         else -> null
     }
 
-    private fun requestBuilderFor(name: String): NetworkRequest.Builder {
+    internal fun requestBuilderFor(name: String): NetworkRequest.Builder {
         val builder =
             NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
         val capability = capabilityOf(name)

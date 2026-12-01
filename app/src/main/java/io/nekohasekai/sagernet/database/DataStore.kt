@@ -99,6 +99,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var networkChangeResetConnections by configurationStore.boolean(Key.NETWORK_CHANGE_RESET_CONNECTIONS) { true }
     var wakeResetConnections by configurationStore.boolean(Key.WAKE_RESET_CONNECTIONS)
 
+    // nb4a APN split: read the device APN list via root while detecting
+    // candidates for the rule editor's TCP APN / UDP APN fields. Off = never
+    // request root and offer only capability networks plus manual input.
+    var apnDetectUseRoot by configurationStore.boolean(Key.ROUTE_APN_DETECT_ROOT)
+
     //
 
     var isExpert by configurationStore.boolean(Key.APP_EXPERT)

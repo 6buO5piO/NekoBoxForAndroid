@@ -40,6 +40,7 @@ import io.nekohasekai.sagernet.widget.ListListener
 import io.nekohasekai.sagernet.widget.OutboundPreference
 import kotlinx.parcelize.Parcelize
 import moe.matsuri.nb4a.ui.EditConfigPreference
+import moe.matsuri.nb4a.net.ApnDetector
 
 @Suppress("UNCHECKED_CAST")
 class RouteSettingsActivity(
@@ -182,10 +183,85 @@ class RouteSettingsActivity(
             )
             true
         }
+
+        findPreference<Preference>(Key.ROUTE_APN_DETECT_ROOT)!!.let { pref ->
+            fun refreshRootSummary() {
+                pref.summary = if (DataStore.routeApnDetectRoot) {
+                    "on: read device APN list via root while detecting (requests root permission)"
+                } else {
+                    "off: only capability networks and manual input are offered"
+                }
+            }
+            refreshRootSummary()
+            pref.setOnPreferenceClickListener {
+                DataStore.routeApnDetectRoot = !DataStore.routeApnDetectRoot
+                refreshRootSummary()
+                true
+            }
+        }
+
+        findPreference<Preference>(Key.ROUTE_APN_DETECT)!!.let { pref ->
+            val idleSummary =
+                "probe candidate APNs and mark availability (may take up to ~1 minute)"
+            pref.summary = idleSummary
+            pref.setOnPreferenceClickListener {
+                pref.summary = "detecting..."
+                runOnDefaultDispatcher {
+                    val results = ApnDetector.detect(DataStore.routeApnDetectRoot)
+                    onMainDispatcher {
+                        pref.summary = idleSummary
+                        showApnDetectResult(results)
+                    }
+                }
+                true
+            }
+        }
     }
 
     fun displayPreferenceDialog(preference: Preference): Boolean {
         return false
+    }
+
+    /** Re-bind the APN EditTextPreferences so their summaries reflect new values. */
+    private fun refreshApnSummaries() {
+        (supportFragmentManager.findFragmentById(R.id.settings) as? PreferenceFragmentCompat)?.let { fragment ->
+            fragment.findPreference<EditTextPreference>(Key.ROUTE_APN_TCP)?.notifyChanged()
+            fragment.findPreference<EditTextPreference>(Key.ROUTE_APN_UDP)?.notifyChanged()
+        }
+    }
+
+    fun showApnDetectResult(results: List<Pair<ApnDetector.Candidate, Boolean>>) {
+        if (results.isEmpty()) return
+        val labels = results.map { (candidate, available) ->
+            (if (available) "✅ " else "❌ ") + candidate.name +
+                (if (candidate.restricted) " (restricted)" else "")
+        }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("APN availability")
+            .setItems(labels) { _, which ->
+                val (candidate, available) = results[which]
+                if (!available) return@setItems
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(candidate.name)
+                    .setMessage("use this value for which APN field?")
+                    .setPositiveButton("TCP") { _, _ ->
+                        DataStore.routeApnTcp = candidate.name
+                        refreshApnSummaries()
+                        Toast.makeText(
+                            this, "TCP APN = ${candidate.name}", Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    .setNegativeButton("UDP") { _, _ ->
+                        DataStore.routeApnUdp = candidate.name
+                        refreshApnSummaries()
+                        Toast.makeText(
+                            this, "UDP APN = ${candidate.name}", Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    .setNeutralButton(android.R.string.cancel, null)
+                    .show()
+            }
+            .show()
     }
 
     class UnsavedChangesDialogFragment : AlertDialogFragment<Empty, Empty>() {

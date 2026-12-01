@@ -155,6 +155,8 @@ object Key {
     const val ROUTE_PROTOCOL = "routeProtocol"
     const val ROUTE_APN_TCP = "routeApnTcp"
     const val ROUTE_APN_UDP = "routeApnUdp"
+    const val ROUTE_APN_DETECT_ROOT = "routeApnDetectRoot"
+    const val ROUTE_APN_DETECT = "routeApnDetect"
     const val ROUTE_RULESET = "routeRuleset"
     const val ROUTE_OUTBOUND = "routeOutbound"
     const val ROUTE_PACKAGES = "routePackages"
