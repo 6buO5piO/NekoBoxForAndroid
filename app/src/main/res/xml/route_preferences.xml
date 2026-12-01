@@ -63,13 +63,11 @@
         <EditTextPreference
             app:icon="@drawable/ic_baseline_layers_24"
             app:key="routeApnTcp"
-            app:title="TCP APN"
-            app:useSimpleSummaryProvider="true" />
+            app:title="TCP APN" />
         <EditTextPreference
             app:icon="@drawable/ic_baseline_layers_24"
             app:key="routeApnUdp"
-            app:title="UDP APN"
-            app:useSimpleSummaryProvider="true" />
+            app:title="UDP APN" />
         <Preference
             app:icon="@drawable/ic_baseline_layers_24"
             app:key="routeApnDetectRoot"

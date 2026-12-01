@@ -216,6 +216,20 @@ class RouteSettingsActivity(
                 true
             }
         }
+
+        // nb4a APN split: these two preferences manage their own summary
+        // (no SimpleSummaryProvider, which would make Preference.setSummary
+        // throw IllegalStateException): initialize from the persisted value
+        // and keep it fresh on manual edits.
+        listOf(Key.ROUTE_APN_TCP, Key.ROUTE_APN_UDP).forEach { key ->
+            findPreference<EditTextPreference>(key)?.let { pref ->
+                pref.summary = pref.text
+                pref.setOnPreferenceChangeListener { p, newValue ->
+                    p.summary = newValue.toString()
+                    true
+                }
+            }
+        }
     }
 
     fun displayPreferenceDialog(preference: Preference): Boolean {
