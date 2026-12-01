@@ -102,7 +102,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     // nb4a APN split: read the device APN list via root while detecting
     // candidates for the rule editor's TCP APN / UDP APN fields. Off = never
     // request root and offer only capability networks plus manual input.
-    var apnDetectUseRoot by configurationStore.boolean(Key.ROUTE_APN_DETECT_ROOT)
+    var routeApnDetectRoot by configurationStore.boolean(Key.ROUTE_APN_DETECT_ROOT)
 
     //
 
